@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: verity-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-verity}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-verity}
+      POSTGRES_DB: ${POSTGRES_DB:-verity}
+    ports:
+      # 55432 on the host: native Windows PostgreSQL installs already own 5432 and 5433
+      - "55432:5432"
+    volumes:
+      - verity_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-verity} -d ${POSTGRES_DB:-verity}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  verity_pgdata:
